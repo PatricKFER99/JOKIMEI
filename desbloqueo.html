@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADVANCED IMEI TOOL V.5.1 - ROOT ACCESS</title>
+    <style>
+        /* Estilo Hacker Global */
+        body {
+            background-color: #0a0a0a;
+            color: #33ff33; /* Verde terminal */
+            font-family: 'Consolas', 'Courier New', monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            border: 2px solid #33ff33;
+            padding: 20px;
+            background: #001100;
+            box-shadow: 0 0 20px rgba(51, 255, 51, 0.2);
+        }
+
+        h1 {
+            font-size: 1.2rem;
+            border-bottom: 1px dashed #33ff33;
+            padding-bottom: 10px;
+            margin: 0 0 20px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Inputs y Botones */
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            background: #000;
+            border: 1px solid #33ff33;
+            color: #33ff33;
+            font-family: inherit;
+            font-size: 1rem;
+            margin-bottom: 10px;
+            box-sizing: border-box;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            box-shadow: 0 0 5px #33ff33;
+        }
+
+        button {
+            width: 100%;
+            background: #33ff33;
+            color: #000;
+            border: none;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: inherit;
+            text-transform: uppercase;
+            transition: 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover:not(:disabled) {
+            background: #66ff66;
+            box-shadow: 0 0 15px #33ff33;
+        }
+
+        button:disabled {
+            background: #2a5a2a;
+            color: #000;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        /* Secciones Ocultas */
+        .step-section {
+            display: none; /* Se activan por JS */
+            margin-top: 20px;
+        }
+
+        .active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        /* Consola de Logs */
+        .console-log {
+            height: 200px;
+            background: #000;
+            border: 1px dotted #227722;
+            padding: 10px;
+            overflow-y: auto;
+            font-size: 0.9rem;
+            margin-top: 15px;
+            white-space: pre-wrap; /* Respetar saltos de línea */
+        }
+
+        .log-entry { margin-bottom: 5px; }
+        .log-error { color: #ff3333; font-weight: bold; }
+        .log-success { color: #ffff33; font-weight: bold; }
+
+        /* Barra de Carga */
+        .loading-bar-container {
+            width: 100%;
+            height: 15px;
+            background: #111;
+            border: 1px solid #33ff33;
+            margin-top: 10px;
+        }
+
+        .loading-fill {
+            height: 100%;
+            background: #33ff33;
+            width: 0%;
+            transition: width 0.3s linear;
+        }
+
+        /* Mensaje de Alerta Final */
+        .alert-box {
+            border: 2px solid #ff3333;
+            background: rgba(255, 51, 51, 0.1);
+            padding: 15px;
+            margin-top: 20px;
+            color: #ff3333;
+            text-align: center;
+            display: none;
+        }
+        
+        .solution-box {
+            border: 2px solid #ffff33;
+            background: rgba(255, 255, 51, 0.1);
+            padding: 15px;
+            margin-top: 20px;
+            color: #ffff33;
+            text-align: left;
+            display: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; } to { opacity: 1; }
+        }
+        
+        .blink {
+            animation: blinker 1s linear infinite;
+        }
+
+        @keyframes blinker {
+            50% { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>[ ROOT ACCESS GRANTED ] - IMEI TOOL</h1>
+
+        <div id="step1" class="step-section active">
+            <p>POR FAVOR, INGRESE EL IMEI DEL DISPOSITIVO OBJETIVO (15 DÍGITOS):</p>
+            <input type="text" id="imeiInput" placeholder="Ingrese IMEI aquí..." maxlength="15">
+            <button onclick="iniciarProceso()" id="btnStep1">INICIAR ANÁLISIS DE RED</button>
+            <p id="errorStep1" style="color:#ff3333; display:none;">Error: IMEI inválido. Deben ser 15 dígitos numéricos.</p>
+        </div>
+
+        <div id="processConsole" class="step-section">
+            <div class="console-log" id="mainLog"></div>
+            <div class="loading-bar-container" id="loadingBar">
+                <div class="loading-fill" id="loadingFill"></div>
+            </div>
+        </div>
+
+        <div id="stepUsb" class="step-section" style="text-align: center;">
+            <p class="blink" style="font-size: 1.2rem; color: #ffff33;">⚠️ ATENCIÓN REQUERIDA ⚠️</p>
+            <p>El sistema necesita acceso físico al hardware.</p>
+            <p>Conecte el dispositivo vía cable USB y active depuración.</p>
+            <div style="font-size: 3rem; margin: 20px;">🔌📱</div>
+            <button onclick="confirmarUsb()">[ DISPOSITIVO CONECTADO. CONTINUAR ]</button>
+        </div>
+
+        <div id="finalResult" class="step-section">
+             <div class="alert-box" id="alertBox">
+                [ERROR CRÍTICO] FALLO DE ESCRITURA EN NVRAM<br>
+                MOTIVO: BLOQUEO FÍSICO DE HARDWARE DETECTADO.
+            </div>
+
+            <div class="solution-box" id="solutionBox">
+                <p><strong>ANÁLISIS FINAL DEL SISTEMA:</strong></p>
+                <p>No es posible realizar el desbloqueo por software debido a una protección a nivel de chip en este modelo.</p>
+                <p><strong>SOLUCIÓN ALTERNATIVA VIABLE:</strong></p>
+                <p>Se ha detectado que es posible realizar una clonación de identidad, pero requiere una intervención física:</p>
+                <ul>
+                    <li>>> Extracción del chip de memoria (eMMC/UFS).</li>
+                    <li>>> Reemplazo o reprogramación física del módulo de comunicación.</li>
+                    <li>>> Cambio de tarjeta SIM física por una "SIM Blanca" programable.</li>
+                </ul>
+                <p style="text-align: center; margin-top: 20px;">-- FIN DEL INFORME --</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Elementos del DOM
+        const step1 = document.getElementById('step1');
+        const imeiInput = document.getElementById('imeiInput');
+        const btnStep1 = document.getElementById('btnStep1');
+        const errorStep1 = document.getElementById('errorStep1');
+        const processConsole = document.getElementById('processConsole');
+        const mainLog = document.getElementById('mainLog');
+        const loadingFill = document.getElementById('loadingFill');
+        const loadingBar = document.getElementById('loadingBar');
+        const stepUsb = document.getElementById('stepUsb');
+        const finalResult = document.getElementById('finalResult');
+        const alertBox = document.getElementById('alertBox');
+        const solutionBox = document.getElementById('solutionBox');
+
+        let imeiObjetivo = "";
+        let imeiRealEncontrado = generarImeiAleatorio(); // Generamos uno diferente
+
+        // Función auxiliar para logs con tiempo
+        function log(message, type = 'info') {
+            const now = new Date();
+            const time = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`;
+            let className = 'log-entry';
+            if (type === 'error') className += ' log-error';
+            if (type === 'success') className += ' log-success';
+            
+            mainLog.innerHTML += `<div class="${className}">[${time}] > ${message}</div>`;
+            mainLog.scrollTop = mainLog.scrollHeight; // Auto-scroll
+        }
+
+        function generarImeiAleatorio() {
+            let imei = '35'; // Comienzo común
+            for(let i = 0; i < 13; i++) {
+                imei += Math.floor(Math.random() * 10);
+            }
+            return imei;
+        }
+
+        function esperar(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        async function simularCarga(duracionTotal, pasos, mensajeInicio) {
+            loadingFill.style.width = "0%";
+            if(mensajeInicio) log(mensajeInicio + "...");
+            for(let i = 1; i <= pasos; i++) {
+                await esperar(duracionTotal / pasos);
+                loadingFill.style.width = `${(i / pasos) * 100}%`;
+            }
+            loadingFill.style.width = "100%"; // Asegurar final
+            await esperar(500); // Pequeña pausa al final
+        }
+
+        // --- LÓGICA PRINCIPAL ---
+
+        async function iniciarProceso() {
+            imeiObjetivo = imeiInput.value.trim();
+
+            // Validación simple de 15 dígitos numéricos
+            if (!/^\d{15}$/.test(imeiObjetivo)) {
+                errorStep1.style.display = 'block';
+                return;
+            }
+            errorStep1.style.display = 'none';
+            
+            // Ocultar paso 1, mostrar consola
+            step1.classList.remove('active');
+            processConsole.classList.add('active');
+            btnStep1.disabled = true; // Evitar doble clic
+
+            // INICIO DEL SHOW
+            log("Inicializando entorno de trabajo...", 'success');
+            await esperar(1000);
+            
+            log(`Objetivo establecido: IMEI ${imeiObjetivo}`);
+            log("Iniciando búsqueda en bases de datos globales (GSMA)...");
+            await simularCarga(4000, 20, "Escaneando"); // 4 segundos de carga
+
+            log("Conexión establecida con servidor remoto.");
+            log("Comparando firmas digitales...");
+            await esperar(2000);
+
+            // El momento del "descubrimiento" del IMEI diferente
+            log("ALERTA: Discrepancia detectada en el registro.", 'error');
+            await esperar(1000);
+            log(`El IMEI ${imeiObjetivo} reportado no coincide con la huella de hardware.`);
+            log(`IMEI REAL de hardware detectado: ${imeiRealEncontrado}`, 'success');
+            await esperar(2000);
+            log("Intentando forzar la reescritura con el IMEI objetivo...");
+            await simularCarga(3000, 10);
+
+            log("Error: Acceso denegado por el controlador del módem.", 'error');
+            log("Se requiere acceso directo al puerto de diagnóstico.");
+            
+            // Mostrar solicitud de USB
+            loadingBar.style.display = 'none'; // Ocultar barra temporalmente
+            stepUsb.classList.add('active');
+            processConsole.classList.remove('active'); // Ocultar consola temporalmente
+        }
+
+        async function confirmarUsb() {
+            stepUsb.classList.remove('active');
+            processConsole.classList.add('active'); // Volver a mostrar consola
+            loadingBar.style.display = 'block'; // Volver a mostrar barra
+
+            log("Dispositivo detectado en puerto USB COM4.", 'success');
+            log("Iniciando protocolo de inyección de bajo nivel...");
+            await esperar(1500);
+
+            log("Bypassing seguridad del Bootloader...");
+            await simularCarga(5000, 25); // Carga larga dramática
+
+            log("Acceso root temporal concedido.", 'success');
+            log("Intentando escribir en partición /efs/imei/...");
+            await simularCarga(3000, 15, "Escribiendo");
+
+            // EL ERROR FINAL DRAMÁTICO
+            log("¡FALLO CRÍTICO EN LA OPERACIÓN!", 'error');
+            log("El chip de seguridad ha bloqueado la escritura.", 'error');
+            log("Cerrando conexión para evitar brick...", 'error');
+            await esperar(2000);
+
+            // Mostrar resultado final
+            processConsole.classList.remove('active');
+            finalResult.classList.add('active');
+            alertBox.style.display = 'block';
+            
+            await esperar(3000);
+            solutionBox.style.display = 'block'; // Aparece la solución después del error
+        }
+
+    </script>
+</body>
+</html>
